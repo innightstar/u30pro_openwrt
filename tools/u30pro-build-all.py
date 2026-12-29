@@ -99,6 +99,7 @@ def main():
     call(sys.executable, TOP/'tools/u30pro-runtime.py')
     package['sources']()
     package['finish']()
+    call('docker', 'tag', layout['rootfs_image'], 'mu300-openwrt-base:25.12.5')
     call('docker', 'tag', layout['rootfs_image'], 'mu300-openwrt-ra-native:25.12.5')
     call('sh', TOP/'tools/test-u30pro-native.sh')
     call(sys.executable, TOP/'tools/test-u30pro-root.py')
