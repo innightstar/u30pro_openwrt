@@ -101,15 +101,26 @@ def main():
     package['finish']()
     call('docker', 'tag', layout['rootfs_image'], 'mu300-openwrt-base:25.12.5')
     call('docker', 'tag', layout['rootfs_image'], 'mu300-openwrt-ra-native:25.12.5')
-    call('sh', TOP/'tools/test-u30pro-native.sh')
-    call(sys.executable, TOP/'tools/test-u30pro-root.py')
-    call(sys.executable, TOP/'tests/u30pro_boot_adapter.py')
+    test_error = None
+    for test_command in (
+        ('sh', TOP/'tools/test-u30pro-native.sh'),
+        (sys.executable, TOP/'tools/test-u30pro-root.py'),
+        (sys.executable, TOP/'tests/u30pro_boot_adapter.py'),
+    ):
+        try:
+            call(*test_command)
+        except subprocess.CalledProcessError as error:
+            test_error = error
+            print('NATIVE TEST FAILED; preserving the built firmware for diagnostics', flush=True)
+            break
     wrapped = package['STAGE']/'Image.wrapped'
     if wrapped.exists():
         proof = json.loads(wrapped.with_suffix('.manifest.json').read_text())
         if proof['input_sha256'] != package['digest'](package['KERNEL']/'arch/arm64/boot/Image'):
             package['clean_staging']()
     package['package']()
+    if test_error is not None:
+        raise test_error
 
 
 if __name__ == '__main__':
