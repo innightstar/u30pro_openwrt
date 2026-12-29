@@ -1,5 +1,5 @@
 name: Build firmware ZIP
-run-name: Pro firmware ZIP · ${{ inputs.profile }} · ${{ github.ref_name }}
+run-name: Pro firmware ZIP 路 ${{ inputs.profile }} 路 ${{ github.ref_name }}
 
 on:
   workflow_dispatch:
@@ -96,3 +96,13 @@ jobs:
           name: pro-${{ matrix.profile }}-logs-${{ github.run_id }}-${{ github.run_attempt }}
           path: out/build-logs/
           if-no-files-found: ignore
+      - name: Upload built firmware on failure
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: pro-${{ matrix.profile }}-failed-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            release/*.zip
+            release/*.zip.sha256
+          if-no-files-found: warn
+          compression-level: 0
